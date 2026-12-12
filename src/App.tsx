@@ -25,7 +25,8 @@ const PokerScene = lazy(() =>
 
 function writeHash(selection: Selection) {
   if (selection.kind === "none") {
-    window.history.replaceState(null, "", window.location.pathname);
+    // Empty hash is the motion landing page; the constellation overview lives at #explore.
+    window.history.replaceState(null, "", "#explore");
     return;
   }
   const next =

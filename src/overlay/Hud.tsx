@@ -47,6 +47,9 @@ export function Hud({ selection, onHome, onBack }: Props) {
                   : "Return"}
           </button>
         )}
+        <a className="ghost" href="#">
+          Home
+        </a>
         <a className="ghost" href="https://github.com/kobesin322" target="_blank" rel="noreferrer">
           GitHub
         </a>
