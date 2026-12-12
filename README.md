@@ -22,8 +22,13 @@ npm run preview
 
 GitHub Pages deploys `dist/` from `main` via `.github/workflows/pages.yml`. Set the repo Pages source to **GitHub Actions** after the first successful workflow.
 
+## Landing
+
+`/` is a scroll-driven motion landing (`src/landing/`): navy particle-flow hero (raw WebGL), GSAP + ScrollTrigger + Lenis choreography, pinned horizontal work gallery, hover-reveal index. Copy lives in `src/landing/content.ts`. three.js is lazy-loaded only when you leave the landing.
+
 ## Scene
 
+- The constellation overview lives at `/#explore`. The HUD **Home** link returns to the landing.
 - Land in the network. Drag to orbit.
 - Click a star to fly in. The Hub is live. Trading, Photography, and Poker are interiors — click the star again (or Enter world) to dive in.
 - Photography’s star is a 3D camera. Poker’s star is two stacked chips with Ace–King of spades glued as one craft. Leave world returns to that focused star.
