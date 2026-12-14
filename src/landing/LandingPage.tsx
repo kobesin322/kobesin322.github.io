@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import { DISCIPLINES, EXPERIENCE, PROFILE, PROJECTS, SERVICES, STATS } from "./content";
+import { DISCIPLINES, EXPERIENCE, PROFILE, PROJECTS, SERVICES, STATS, VENDOR_PROJECTS } from "./content";
 import { initLandingMotion } from "./motion";
 import "./landing.css";
 
@@ -185,38 +185,122 @@ export function LandingPage() {
               <div className="ks-work__progress"><i id="ks-work-progress" /></div>
             </div>
             <div className="ks-work__track" id="ks-work-track">
-              {PROJECTS.map((p, i) => (
-                <a className="ks-card" key={p.id} href={p.href} data-cursor="Explore" id={`ks-card-${p.id}`}>
-                  <div className="ks-card__media">
-                    <img src={asset(p.image)} alt={`${p.title} — ${p.blurb}`} loading="lazy" />
-                  </div>
-                  <div className="ks-card__info">
-                    <span className="ks-mono">{String(i + 1).padStart(2, "0")}</span>
-                    <h3>{p.title}</h3>
-                    <p>{p.tags}</p>
-                  </div>
-                </a>
-              ))}
-              <a href="#explore" className="ks-card ks-card--more ks-magnetic" id="ks-all-work">
-                <span className="ks-magnetic__inner">Fly the<br /><em>constellation</em> →</span>
-              </a>
+              {PROJECTS.map((p, i) => {
+                const body = (
+                  <>
+                    <div className="ks-card__media">
+                      <img src={asset(p.image)} alt={`${p.title} — ${p.blurb}`} loading="lazy" />
+                    </div>
+                    <div className="ks-card__info">
+                      <span className="ks-mono">{String(i + 1).padStart(2, "0")}</span>
+                      <h3>{p.title}</h3>
+                      <p>{p.tags}</p>
+                    </div>
+                  </>
+                );
+                const isExternal = Boolean(p.href?.startsWith("http"));
+                return p.href ? (
+                  <a
+                    className="ks-card"
+                    key={p.id}
+                    href={p.href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noreferrer" : undefined}
+                    data-cursor={isExternal ? "Visit" : "Explore"}
+                    id={`ks-card-${p.id}`}
+                  >
+                    {body}
+                  </a>
+                ) : (
+                  <article className="ks-card" key={p.id} id={`ks-card-${p.id}`}>
+                    {body}
+                  </article>
+                );
+              })}
             </div>
+          </div>
+        </section>
+
+        {/* Vendor Projects */}
+        <section className="ks-vendor" id="ks-vendor">
+          <div className="ks-vendor__head">
+            <p className="ks-label ks-mono"><span>04</span> — Vendor Projects</p>
+            <h2 className="ks-h2 ks-split">Client <em>deliveries</em></h2>
+          </div>
+          <div className="ks-vendor__grid">
+            {VENDOR_PROJECTS.map((v, i) => (
+              <a
+                key={v.id}
+                href={v.href}
+                target="_blank"
+                rel="noreferrer"
+                className="ks-vendor__card"
+                data-cursor="Visit"
+                id={`ks-vendor-${v.id}`}
+              >
+                <div className="ks-vendor__preview">
+                  <div className="ks-vendor__chrome" aria-hidden="true">
+                    <span className="ks-vendor__dots"><i /><i /><i /></span>
+                    <span className="ks-vendor__url ks-mono">{v.domain}</span>
+                    <span className="ks-vendor__live ks-mono">Live ↗</span>
+                  </div>
+                  <div className="ks-vendor__thumb">
+                    <img src={asset(v.image)} alt={`${v.name} website preview`} loading="lazy" />
+                  </div>
+                </div>
+                <div className="ks-vendor__body">
+                  <div className="ks-vendor__meta ks-mono">
+                    <span>( {String(i + 1).padStart(2, "0")} )</span>
+                    <span>{v.sector}</span>
+                  </div>
+                  <h3>{v.name}</h3>
+                  <p>{v.summary}</p>
+                  <ul className="ks-vendor__chips ks-mono">
+                    {v.highlights.map((h) => <li key={h}>{h}</li>)}
+                  </ul>
+                  <span className="ks-vendor__cta ks-mono">
+                    Visit {v.domain} <i>↗</i>
+                  </span>
+                </div>
+              </a>
+            ))}
           </div>
         </section>
 
         {/* Index */}
         <section className="ks-index" id="ks-index">
-          <p className="ks-label ks-mono"><span>04</span> — Index</p>
+          <p className="ks-label ks-mono"><span>05</span> — Index</p>
           <ul className="ks-index__list" id="ks-index-list">
-            {PROJECTS.map((p) => (
-              <li key={p.id}>
-                <a className="ks-index__row" href={p.href} data-img={asset(p.image)} id={`ks-row-${p.id}`}>
+            {PROJECTS.map((p) => {
+              const isExternal = Boolean(p.href?.startsWith("http"));
+              const rowBody = (
+                <>
                   <span className="ks-index__name">{p.title}</span>
                   <span className="ks-index__type">{p.blurb}</span>
-                  <span className="ks-index__year ks-mono">{p.year}</span>
-                </a>
-              </li>
-            ))}
+                  <span className="ks-index__year ks-mono">{isExternal ? `${p.year} ↗` : p.year}</span>
+                </>
+              );
+              return (
+                <li key={p.id}>
+                  {p.href ? (
+                    <a
+                      className="ks-index__row"
+                      href={p.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noreferrer" : undefined}
+                      data-img={asset(p.image)}
+                      id={`ks-row-${p.id}`}
+                    >
+                      {rowBody}
+                    </a>
+                  ) : (
+                    <div className="ks-index__row" data-img={asset(p.image)} id={`ks-row-${p.id}`}>
+                      {rowBody}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <div className="ks-reveal" id="ks-reveal" aria-hidden="true">
             <img id="ks-reveal-img" src={asset(PROJECTS[0].image)} alt="" />
@@ -225,7 +309,7 @@ export function LandingPage() {
 
         {/* Services */}
         <section className="ks-services" id="ks-services">
-          <p className="ks-label ks-mono"><span>05</span> — Capabilities</p>
+          <p className="ks-label ks-mono"><span>06</span> — Capabilities</p>
           <h2 className="ks-h2 ks-split">What I <em>build</em></h2>
           <div className="ks-services__grid">
             {SERVICES.map((s, i) => (
@@ -245,7 +329,7 @@ export function LandingPage() {
       {/* Footer */}
       <footer className="ks-footer" id="ks-contact">
         <div className="ks-footer__top">
-          <p className="ks-label ks-mono"><span>06</span> — Contact</p>
+          <p className="ks-label ks-mono"><span>07</span> — Contact</p>
           <h2 className="ks-h2 ks-split">Have a messy dataset?<br /><em>Let's ship it.</em></h2>
           <a href={PROFILE.links.linkedin} target="_blank" rel="noreferrer" className="ks-footer__cta ks-magnetic" id="ks-footer-cta" data-strength="0.5">
             <span className="ks-footer__cta-fill" />

@@ -41,8 +41,8 @@ export type Project = {
   tags: string;
   year: string;
   image: string;
-  /** Hash into the 3D constellation for a deeper look. */
-  href: string;
+  /** Optional link target when a project page is ready. */
+  href?: string;
   blurb: string;
 };
 
@@ -53,17 +53,7 @@ export const PROJECTS: Project[] = [
     tags: "Python · PyTorch · GPU / K8s",
     year: "Production",
     image: "landing/forecast.jpg",
-    href: "#forecasting",
     blurb: "Time-series forecasts for building and system load, with walk-forward checks and prediction bands.",
-  },
-  {
-    id: "dashboards",
-    title: "Learning Analytics",
-    tags: "JavaScript · MySQL · HTML5",
-    year: "Production",
-    image: "landing/dashboard.jpg",
-    href: "#dashboards",
-    blurb: "Internal views for progress and anomalies — one chart, one real question.",
   },
   {
     id: "trading",
@@ -71,7 +61,7 @@ export const PROJECTS: Project[] = [
     tags: "TypeScript · Backtest · Journal",
     year: "Side",
     image: "landing/trading.jpg",
-    href: "#world/trading",
+    href: "https://trade-road.vercel.app",
     blurb: "Journal, review loop and a walk-forward backtest of simple long/flat rules.",
   },
   {
@@ -80,7 +70,6 @@ export const PROJECTS: Project[] = [
     tags: "Python · GTO data · LLM coaching",
     year: "Side",
     image: "landing/poker.jpg",
-    href: "#world/poker",
     blurb: "Tournament analysis combining GTO Wizard data with LLM coaching.",
   },
   {
@@ -89,8 +78,7 @@ export const PROJECTS: Project[] = [
     tags: "Framing · Exposure · Prints",
     year: "Side",
     image: "landing/photography.jpg",
-    href: "#world/photography",
-    blurb: "A frame is a decision. A darkroom studio and print gallery in 3D.",
+    blurb: "A frame is a decision — framing, exposure, and curated prints.",
   },
 ];
 
@@ -123,6 +111,31 @@ export const EXPERIENCE = [
       "AWS Certified Machine Learning Engineer – Associate (MLA-C02).",
       "AWS Certified Cloud Practitioner (CLF-C02).",
     ],
+  },
+];
+
+export type VendorProject = {
+  id: string;
+  name: string;
+  domain: string;
+  href: string;
+  image: string;
+  sector: string;
+  summary: string;
+  highlights: string[];
+};
+
+export const VENDOR_PROJECTS: VendorProject[] = [
+  {
+    id: "alchemist-cafe",
+    name: "The Alchemist Cafe",
+    domain: "thealchemistcafe.com",
+    href: "https://thealchemistcafe.com",
+    image: "landing/alchemist-cafe.jpg",
+    sector: "Hospitality · F&B",
+    summary:
+      "Public brand and digital storefront delivered for 牧羊少年咖啡館 — mobile-first layout, menu discovery, and clean visual storytelling.",
+    highlights: ["Client Delivery", "Brand Web", "Responsive UI", "Production"],
   },
 ];
 

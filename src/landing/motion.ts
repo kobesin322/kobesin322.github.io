@@ -298,6 +298,7 @@ export function initLandingMotion(root: HTMLElement, reduceMotion: boolean) {
       y: 120, opacity: 0, stagger: 0.12, duration: 1.4, scrollTrigger: { trigger: "#ks-work", start: "top 70%" },
     });
 
+    gsap.from(".ks-vendor__card", { y: 80, opacity: 0, stagger: 0.12, duration: 1.3, scrollTrigger: { trigger: ".ks-vendor__grid", start: "top 85%" } });
     gsap.from(".ks-index__row", { yPercent: 60, opacity: 0, stagger: 0.08, duration: 1.2, scrollTrigger: { trigger: "#ks-index-list", start: "top 85%" } });
     gsap.from(".ks-service", { y: 100, opacity: 0, stagger: 0.12, duration: 1.4, scrollTrigger: { trigger: ".ks-services__grid", start: "top 85%" } });
     gsap.from("#ks-footer-cta", {
