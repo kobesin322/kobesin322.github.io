@@ -14,7 +14,7 @@ export const PROFILE = {
   intro:
     "I'm Kobe — an analyst programmer in Hong Kong building pipelines that turn messy operational data into a decision someone can act on.",
   statement:
-    "Same shape at work and after hours: contract the data, fail loudly, and put the next action on a screen. For five years I've shipped load forecasts, analytics dashboards and the small tools that quietly compound — then gone home and built trading journals, poker solvers and agents with the same loop.",
+    "Full-stack engineer and machine learning practitioner with over 6 years of experience delivering production systems across government, education, construction, and eCommerce sectors — building AI-powered utility bill OCR and PyTorch LSTM/GRU energy forecasting, full-stack React, TypeScript, Node.js, and Spring Boot platforms, BIM 3D visualizations with Three.js, and large-scale search and data systems.",
   links: {
     linkedin: "https://www.linkedin.com/in/kobe-sin-99a991216/",
     github: "https://github.com/kobesin322",
@@ -22,8 +22,7 @@ export const PROFILE = {
 };
 
 export const STATS = [
-  { value: 5, suffix: "+", label: "Years shipping production systems" },
-  { value: 33, suffix: "", label: "Repositories on GitHub" },
+  { value: 6, suffix: "+", label: "Years shipping production systems" },
   { value: 665, suffix: "", label: "Contributions in the last year" },
 ];
 
@@ -97,30 +96,33 @@ export const PROJECTS: Project[] = [
 
 export const EXPERIENCE = [
   {
-    period: "2021 — Now",
+    period: "2020 — Now",
     role: "Analyst Programmer",
-    org: "Public-sector engineering services · Hong Kong",
+    org: "Government · Education · Construction · eCommerce · Hong Kong",
     points: [
-      "Load forecasting pipelines on GPU / Kubernetes (Python, PyTorch).",
-      "Learning-analytics dashboards on MySQL / SQL Server.",
-      "Data contracts and failure modes written before the model.",
+      "PyTorch LSTM/GRU energy forecasting with attention and utility bill OCR portal for public-sector facilities.",
+      "Education CRM and ERP platforms built with Next.js, Azure OCR, and D3.js analytics.",
+      "3D architecture visualization platform integrating BIM models with Three.js.",
+      "Full-text-search product engine built at a startup for high-throughput catalog discovery.",
     ],
   },
   {
-    period: "After hours",
+    period: "Side Project",
     role: "Independent builder",
-    org: "Side systems · open source",
+    org: "Personal systems · open source",
     points: [
       "Trade Road journal + backtest, AI Poker Wizard, daily-digest agents.",
       "Quant study: ReCoDE market signals, ML for Trading (3rd ed.).",
-      "This site — React Three Fiber constellation + motion landing.",
     ],
   },
   {
-    period: "Ongoing",
-    role: "Certifications & study",
-    org: "Cloud · ML",
-    points: ["AWS Certified Cloud Practitioner (CLF-C02) prep.", "Applied ML for time series and markets."],
+    period: "Certified",
+    role: "Certifications",
+    org: "AWS · Cloud & ML",
+    points: [
+      "AWS Certified Machine Learning Engineer – Associate (MLA-C02).",
+      "AWS Certified Cloud Practitioner (CLF-C02).",
+    ],
   },
 ];
 
