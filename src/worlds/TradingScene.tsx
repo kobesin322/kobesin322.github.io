@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CameraControls, Html, Text } from "@react-three/drei";
+import { CameraControls, Environment, Html, Lightformer, Text } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import type CameraControlsImpl from "camera-controls";
 import { skipRaycast } from "../lib/skipRaycast";
@@ -21,7 +21,7 @@ function FitCamera() {
 
   useLayoutEffect(() => {
     camera.near = 0.12;
-    camera.far = 26;
+    camera.far = 30;
     camera.updateProjectionMatrix();
     return () => {
       camera.near = 0.1;
@@ -40,7 +40,7 @@ function DeskCamera({ reduceMotion }: { reduceMotion: boolean }) {
   useLayoutEffect(() => {
     const rig = controls.current;
     if (!rig) return;
-    void rig.setLookAt(4.2, 2.45, 5.8, 0.1, 1.15, 0, false);
+    void rig.setLookAt(0.0, 2.35, 6.9, 0.0, 1.28, 0.0, false);
     const stopIdle = () => {
       idle.current = false;
     };
@@ -55,20 +55,85 @@ function DeskCamera({ reduceMotion }: { reduceMotion: boolean }) {
   useFrame((_, delta) => {
     const rig = controls.current;
     if (!rig || reduceMotion || !idle.current) return;
-    rig.azimuthAngle += delta * 0.1;
+    rig.azimuthAngle += delta * 0.06;
   });
 
   return (
     <CameraControls
       ref={controls}
       makeDefault
-      minDistance={3.6}
-      maxDistance={11}
-      minPolarAngle={0.38}
+      minDistance={3.8}
+      maxDistance={12}
+      minPolarAngle={0.35}
       maxPolarAngle={Math.PI / 2.08}
       smoothTime={0.42}
       draggingSmoothTime={0.18}
     />
+  );
+}
+
+/** Multi-tiered architectural obsidian & brushed-titanium trading console plinth. */
+function ConsoleStage() {
+  return (
+    <group>
+      {/* Matte architectural studio floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} raycast={skipRaycast}>
+        <circleGeometry args={[9.5, 48]} />
+        <meshStandardMaterial color="#050b12" roughness={0.78} metalness={0.22} />
+      </mesh>
+
+      {/* Subtle architectural concentric grid rings */}
+      {[2.9, 4.4, 5.9].map((r, i) => (
+        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} raycast={skipRaycast}>
+          <ringGeometry args={[r - 0.012, r + 0.012, 72]} />
+          <meshBasicMaterial
+            color={i === 1 ? "#4d8dff" : "#254860"}
+            transparent
+            opacity={i === 1 ? 0.35 : 0.22}
+          />
+        </mesh>
+      ))}
+
+      {/* Lower brushed gunmetal circular plinth */}
+      <mesh position={[0, 0.055, 0]} raycast={skipRaycast}>
+        <cylinderGeometry args={[2.95, 3.12, 0.11, 64]} />
+        <meshStandardMaterial color="#0d1622" metalness={0.82} roughness={0.26} />
+      </mesh>
+
+      {/* Machined chamfer accent ring */}
+      <mesh position={[0, 0.112, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={skipRaycast}>
+        <torusGeometry args={[2.94, 0.014, 12, 72]} />
+        <meshStandardMaterial
+          color="#6bb2ff"
+          emissive="#4d8dff"
+          emissiveIntensity={0.65}
+          metalness={0.7}
+          roughness={0.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Upper dark tempered-glass deck */}
+      <mesh position={[0, 0.125, 0]} raycast={skipRaycast}>
+        <cylinderGeometry args={[2.76, 2.84, 0.03, 64]} />
+        <meshStandardMaterial color="#09131e" metalness={0.35} roughness={0.12} />
+      </mesh>
+
+      {/* Central precision dais beneath the Risk/Reward chamber */}
+      <mesh position={[0, 0.16, -0.15]} raycast={skipRaycast}>
+        <cylinderGeometry args={[1.05, 1.14, 0.05, 48]} />
+        <meshStandardMaterial color="#132030" metalness={0.85} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 0.187, -0.15]} rotation={[Math.PI / 2, 0, 0]} raycast={skipRaycast}>
+        <torusGeometry args={[1.04, 0.008, 10, 48]} />
+        <meshStandardMaterial
+          color="#ff9b54"
+          emissive="#ff8a3d"
+          emissiveIntensity={0.8}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
   );
 }
 
@@ -91,60 +156,55 @@ export function TradingScene({ reduceMotion, onOpenBacktest }: Props) {
 
   return (
     <>
-      <color attach="background" args={["#041018"]} />
-      <fog attach="fog" args={["#041018", 7, 20]} />
-      <ambientLight intensity={0.18} />
-      <hemisphereLight args={["#4aa8b8", "#041018", 0.32]} />
-      <directionalLight position={[5, 7, 4]} intensity={0.5} color="#c5e8ee" />
-      <pointLight position={[0, 2.4, 0.4]} intensity={1.05} distance={7} color="#ff8a3d" />
+      <color attach="background" args={["#040911"]} />
+      <fog attach="fog" args={["#040911", 9, 24]} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={skipRaycast}>
-        <circleGeometry args={[6.4, 32]} />
-        <meshStandardMaterial color="#062028" roughness={0.92} metalness={0.08} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} raycast={skipRaycast}>
-        <ringGeometry args={[5.15, 5.38, 48]} />
-        <meshStandardMaterial
-          color="#ff8a3d"
-          emissive="#ff8a3d"
-          emissiveIntensity={0.35}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh position={[0, 0.1, 0.05]} raycast={skipRaycast}>
-        <boxGeometry args={[4.4, 0.16, 2.6]} />
-        <meshStandardMaterial color="#0a1c22" metalness={0.42} roughness={0.32} />
-      </mesh>
+      {/* Lightweight procedural studio reflections (no external HDRI download) */}
+      <Environment resolution={64} frames={1}>
+        <Lightformer form="rect" intensity={1.8} position={[0, 6, 3]} scale={[10, 3, 1]} color="#d8ecff" />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 3, 2]} scale={[5, 4, 1]} color="#4d8dff" />
+        <Lightformer form="rect" intensity={1.1} position={[6, 2.5, 2]} scale={[5, 4, 1]} color="#ff9b54" />
+        <Lightformer form="ring" intensity={0.8} position={[0, 5, -4]} scale={6} color="#3ee0a0" />
+      </Environment>
+
+      <ambientLight intensity={0.22} />
+      <hemisphereLight args={["#8cc8ff", "#040911", 0.38]} />
+      <directionalLight position={[4.5, 7.5, 5.5]} intensity={1.15} color="#eef6ff" />
+      <directionalLight position={[-5, 4, -3]} intensity={0.45} color="#5aa6ff" />
+      <pointLight position={[0, 2.2, 0.8]} intensity={0.85} distance={7} color="#ffb37a" />
+
+      <ConsoleStage />
 
       <Text
-        position={[0, 2.92, 0.2]}
+        position={[0, 3.05, -0.1]}
         fontSize={0.22}
-        color="#e8f4f6"
+        color="#eef5ff"
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.08}
+        outlineWidth={0.006}
+        outlineColor="#040911"
+        raycast={skipRaycast}
+      >
+        POSITION SIZER
+      </Text>
+      <Text
+        position={[0, 2.8, -0.1]}
+        fontSize={0.082}
+        color="#7fb4e8"
         anchorX="center"
         anchorY="middle"
         letterSpacing={0.06}
-        outlineWidth={0.008}
-        outlineColor="#031016"
+        outlineWidth={0.004}
+        outlineColor="#040911"
         raycast={skipRaycast}
       >
-        OPEN A TRADE
-      </Text>
-      <Text
-        position={[0, 2.68, 0.2]}
-        fontSize={0.09}
-        color="#ff8a3d"
-        anchorX="center"
-        anchorY="middle"
-        outlineWidth={0.005}
-        outlineColor="#031016"
-        raycast={skipRaycast}
-      >
-        CLICK BACKTEST · DRAG THE LEVELS · ORBIT THE PIT
+        DRAG LEVELS · ADJUST RISK · ORBIT THE CONSOLE
       </Text>
 
-      <Html position={[0, 0.42, 1.42]} center zIndexRange={[40, 10]}>
+      <Html position={[0, 0.34, 1.75]} center zIndexRange={[40, 10]}>
         <button type="button" className="iris-chip bt-chip" onClick={onOpenBacktest}>
-          Run backtest
+          Run backtest ↗
         </button>
       </Html>
 
