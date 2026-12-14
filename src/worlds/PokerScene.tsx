@@ -137,7 +137,7 @@ export function PokerScene({ reduceMotion }: Props) {
         outlineColor="#06140e"
         raycast={skipRaycast}
       >
-        ACE–KING OF SPADES · TWO CHIPS · ORBIT THE FELT
+        ACE–KING OF HEARTS · TWO CHIPS · ORBIT THE FELT
       </Text>
 
       <FitCamera />
