@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Billboard, Text } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { ExtrudeGeometry, Shape } from "three";
+import { DoubleSide, ExtrudeGeometry, Shape } from "three";
 import type { TradeDraft, TradeMath } from "./tradeMath";
 import { skipRaycast } from "../lib/skipRaycast";
 import { PRICE_MAX, PRICE_MIN, priceForY, roundPrice, yForPrice } from "./chartScale";
@@ -158,32 +158,65 @@ export function RiskRewardVolume({ draft, math, onPrice }: Props) {
 
   return (
     <group position={[0, 0, -0.15]}>
-      {/* 4 slim brushed-titanium chamber corner pillars */}
+      {/* 4 slim brushed-titanium chamber corner pillars + end caps */}
       {PILLAR_OFFSETS.map(([px, pz], idx) => (
-        <mesh key={idx} position={[px, 1.38, pz]} raycast={skipRaycast}>
-          <cylinderGeometry args={[0.011, 0.011, 2.38, 10]} />
-          <meshStandardMaterial color="#3c5a74" metalness={0.88} roughness={0.22} />
-        </mesh>
+        <group key={idx} position={[px, 0, pz]}>
+          <mesh position={[0, 1.38, 0]} raycast={skipRaycast}>
+            <cylinderGeometry args={[0.012, 0.012, 2.38, 12]} />
+            <meshStandardMaterial color="#466885" metalness={0.9} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 2.57, 0]} raycast={skipRaycast}>
+            <cylinderGeometry args={[0.024, 0.024, 0.035, 12]} />
+            <meshStandardMaterial color="#688fb0" metalness={0.9} roughness={0.18} />
+          </mesh>
+        </group>
       ))}
+
+      {/* Outer precision optical-glass containment cylinder */}
+      <mesh position={[0, 1.38, 0]} raycast={skipRaycast}>
+        <cylinderGeometry args={[0.78, 0.78, 2.36, 48, 1, true]} />
+        <meshStandardMaterial
+          color="#7ab8ff"
+          metalness={0.92}
+          roughness={0.08}
+          transparent
+          opacity={0.075}
+          depthWrite={false}
+          side={DoubleSide}
+        />
+      </mesh>
 
       {/* Top architectural crown ring of the glass chamber */}
       <mesh position={[0, 2.57, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={skipRaycast}>
-        <torusGeometry args={[0.8, 0.012, 10, 48]} />
-        <meshStandardMaterial color="#3a5975" metalness={0.85} roughness={0.24} />
+        <torusGeometry args={[0.79, 0.015, 10, 48]} />
+        <meshStandardMaterial color="#496f8f" metalness={0.88} roughness={0.2} />
       </mesh>
 
-      {/* Graduated horizontal price-scale reference ticks */}
+      {/* Graduated horizontal price-scale reference ticks + axis labels */}
       {[0, 0.25, 0.5, 0.75, 1].map((t) => {
-        const y = yForPrice(PRICE_MIN + t * (PRICE_MAX - PRICE_MIN));
+        const p = PRICE_MIN + t * (PRICE_MAX - PRICE_MIN);
+        const y = yForPrice(p);
         return (
-          <mesh key={t} position={[-0.64, y, 0]} raycast={skipRaycast}>
-            <boxGeometry args={[0.12, 0.006, 0.96]} />
-            <meshStandardMaterial color="#2a4a64" metalness={0.6} roughness={0.35} transparent opacity={0.45} />
-          </mesh>
+          <group key={t} position={[-0.64, y, 0]}>
+            <mesh raycast={skipRaycast}>
+              <boxGeometry args={[0.12, 0.006, 0.96]} />
+              <meshStandardMaterial color="#2a4a64" metalness={0.6} roughness={0.35} transparent opacity={0.45} />
+            </mesh>
+            <Text
+              position={[-0.14, 0, 0.48]}
+              fontSize={0.068}
+              color="#8ab8de"
+              anchorX="right"
+              anchorY="middle"
+              raycast={skipRaycast}
+            >
+              {p.toFixed(0)}
+            </Text>
+          </group>
         );
       })}
 
-      {/* Translucent glass Risk volume */}
+      {/* Translucent glass Risk volume + inner core column */}
       <mesh position={[0, (yEntry + yStop) / 2, 0]} raycast={skipRaycast}>
         <cylinderGeometry args={[0.34, 0.34, riskH, 36]} />
         <meshStandardMaterial
@@ -192,13 +225,25 @@ export function RiskRewardVolume({ draft, math, onPrice }: Props) {
           emissiveIntensity={0.35}
           transparent
           opacity={0.42}
-          roughness={0.14}
-          metalness={0.18}
+          roughness={0.12}
+          metalness={0.22}
           depthWrite={false}
         />
       </mesh>
+      <mesh position={[0, (yEntry + yStop) / 2, 0]} raycast={skipRaycast}>
+        <cylinderGeometry args={[0.075, 0.075, Math.max(0.02, riskH - 0.03), 20]} />
+        <meshStandardMaterial
+          color="#ff8fa0"
+          emissive="#f25568"
+          emissiveIntensity={0.75}
+          transparent
+          opacity={0.55}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
 
-      {/* Translucent glass Reward volume */}
+      {/* Translucent glass Reward volume + inner core column */}
       <mesh position={[0, (yEntry + yTarget) / 2, 0]} raycast={skipRaycast}>
         <cylinderGeometry args={[rewardRadius, rewardRadius, rewardH, 36]} />
         <meshStandardMaterial
@@ -207,9 +252,21 @@ export function RiskRewardVolume({ draft, math, onPrice }: Props) {
           emissiveIntensity={0.38}
           transparent
           opacity={0.4}
-          roughness={0.14}
-          metalness={0.18}
+          roughness={0.12}
+          metalness={0.22}
           depthWrite={false}
+        />
+      </mesh>
+      <mesh position={[0, (yEntry + yTarget) / 2, 0]} raycast={skipRaycast}>
+        <cylinderGeometry args={[0.085, 0.085, Math.max(0.02, rewardH - 0.03), 20]} />
+        <meshStandardMaterial
+          color="#9ff4d2"
+          emissive="#2ad894"
+          emissiveIntensity={0.8}
+          transparent
+          opacity={0.52}
+          depthWrite={false}
+          toneMapped={false}
         />
       </mesh>
 
@@ -250,28 +307,32 @@ export function RiskRewardVolume({ draft, math, onPrice }: Props) {
         onY={(worldY) => onPrice("stop", roundPrice(priceForY(worldY)))}
       />
 
-      <Text
-        position={[0, (yEntry + yStop) / 2, 0.42]}
-        fontSize={0.072}
-        color="#ffc2ca"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.08}
-        raycast={skipRaycast}
-      >
-        RISK
-      </Text>
-      <Text
-        position={[0, (yEntry + yTarget) / 2, rewardRadius + 0.08]}
-        fontSize={0.072}
-        color="#c2ffea"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.08}
-        raycast={skipRaycast}
-      >
-        REWARD
-      </Text>
+      {riskH > 0.24 && (
+        <Text
+          position={[0, (yEntry + yStop) / 2, 0.42]}
+          fontSize={0.072}
+          color="#ffc2ca"
+          anchorX="center"
+          anchorY="middle"
+          letterSpacing={0.08}
+          raycast={skipRaycast}
+        >
+          RISK
+        </Text>
+      )}
+      {rewardH > 0.24 && (
+        <Text
+          position={[0, (yEntry + yTarget) / 2, rewardRadius + 0.08]}
+          fontSize={0.072}
+          color="#c2ffea"
+          anchorX="center"
+          anchorY="middle"
+          letterSpacing={0.08}
+          raycast={skipRaycast}
+        >
+          REWARD
+        </Text>
+      )}
     </group>
   );
 }

@@ -3,6 +3,11 @@ import { CameraControls, Environment, Html, Lightformer, Text } from "@react-thr
 import { useFrame, useThree } from "@react-three/fiber";
 import type CameraControlsImpl from "camera-controls";
 import { skipRaycast } from "../lib/skipRaycast";
+import {
+  getBrushedMetalMap,
+  getContactShadowTexture,
+  getVernierRingTexture,
+} from "../scene/pbrTextures";
 import { CandleField } from "./CandleField";
 import { RiskRewardVolume } from "./RiskRewardVolume";
 import { TradeControls3D } from "./TradeControls3D";
@@ -62,7 +67,7 @@ function DeskCamera({ reduceMotion }: { reduceMotion: boolean }) {
     <CameraControls
       ref={controls}
       makeDefault
-      minDistance={3.8}
+      minDistance={3.6}
       maxDistance={12}
       minPolarAngle={0.35}
       maxPolarAngle={Math.PI / 2.08}
@@ -72,13 +77,34 @@ function DeskCamera({ reduceMotion }: { reduceMotion: boolean }) {
   );
 }
 
-/** Multi-tiered architectural obsidian & brushed-titanium trading console plinth. */
+function ContactDisc({
+  position,
+  radius,
+  opacity = 0.65,
+}: {
+  position: [number, number, number];
+  radius: number;
+  opacity?: number;
+}) {
+  const shadowTex = useMemo(() => getContactShadowTexture(), []);
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} raycast={skipRaycast}>
+      <planeGeometry args={[radius * 2, radius * 2]} />
+      <meshBasicMaterial map={shadowTex} transparent opacity={opacity} depthWrite={false} />
+    </mesh>
+  );
+}
+
+/** Multi-tiered architectural obsidian-glass & brushed-titanium trading console plinth. */
 function ConsoleStage() {
+  const brushedMap = useMemo(() => getBrushedMetalMap(), []);
+  const vernierTex = useMemo(() => getVernierRingTexture(), []);
+
   return (
     <group>
       {/* Matte architectural studio floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} raycast={skipRaycast}>
-        <circleGeometry args={[9.5, 48]} />
+        <circleGeometry args={[9.5, 64]} />
         <meshStandardMaterial color="#050b12" roughness={0.78} metalness={0.22} />
       </mesh>
 
@@ -97,7 +123,13 @@ function ConsoleStage() {
       {/* Lower brushed gunmetal circular plinth */}
       <mesh position={[0, 0.055, 0]} raycast={skipRaycast}>
         <cylinderGeometry args={[2.95, 3.12, 0.11, 64]} />
-        <meshStandardMaterial color="#0d1622" metalness={0.82} roughness={0.26} />
+        <meshPhysicalMaterial
+          color="#0d1622"
+          metalness={0.86}
+          roughness={0.24}
+          roughnessMap={brushedMap}
+          clearcoat={0.22}
+        />
       </mesh>
 
       {/* Machined chamfer accent ring */}
@@ -113,16 +145,37 @@ function ConsoleStage() {
         />
       </mesh>
 
-      {/* Upper dark tempered-glass deck */}
+      {/* Upper dark tempered-obsidian glass deck with crisp specular clearcoat */}
       <mesh position={[0, 0.125, 0]} raycast={skipRaycast}>
         <cylinderGeometry args={[2.76, 2.84, 0.03, 64]} />
-        <meshStandardMaterial color="#09131e" metalness={0.35} roughness={0.12} />
+        <meshPhysicalMaterial
+          color="#08121d"
+          metalness={0.32}
+          roughness={0.1}
+          clearcoat={0.92}
+          clearcoatRoughness={0.06}
+        />
       </mesh>
 
-      {/* Central precision dais beneath the Risk/Reward chamber */}
+      {/* Contact AO shadows anchoring central chamber & flanking slider pedestals */}
+      <ContactDisc position={[0, 0.142, -0.15]} radius={1.45} opacity={0.72} />
+      <ContactDisc position={[-2.15, 0.142, 0.25]} radius={0.36} opacity={0.65} />
+      <ContactDisc position={[2.35, 0.142, 0.25]} radius={0.36} opacity={0.65} />
+
+      {/* Central precision dais + calibrated vernier collar beneath the Risk/Reward chamber */}
       <mesh position={[0, 0.16, -0.15]} raycast={skipRaycast}>
         <cylinderGeometry args={[1.05, 1.14, 0.05, 48]} />
-        <meshStandardMaterial color="#132030" metalness={0.85} roughness={0.22} />
+        <meshPhysicalMaterial
+          color="#132030"
+          metalness={0.88}
+          roughness={0.2}
+          roughnessMap={brushedMap}
+          clearcoat={0.25}
+        />
+      </mesh>
+      <mesh position={[0, 0.162, -0.15]} raycast={skipRaycast}>
+        <cylinderGeometry args={[1.095, 1.095, 0.022, 48, 1, true]} />
+        <meshStandardMaterial map={vernierTex} metalness={0.85} roughness={0.24} />
       </mesh>
       <mesh position={[0, 0.187, -0.15]} rotation={[Math.PI / 2, 0, 0]} raycast={skipRaycast}>
         <torusGeometry args={[1.04, 0.008, 10, 48]} />
@@ -161,10 +214,10 @@ export function TradingScene({ reduceMotion, onOpenBacktest }: Props) {
 
       {/* Lightweight procedural studio reflections (no external HDRI download) */}
       <Environment resolution={64} frames={1}>
-        <Lightformer form="rect" intensity={1.8} position={[0, 6, 3]} scale={[10, 3, 1]} color="#d8ecff" />
-        <Lightformer form="rect" intensity={1.2} position={[-6, 3, 2]} scale={[5, 4, 1]} color="#4d8dff" />
-        <Lightformer form="rect" intensity={1.1} position={[6, 2.5, 2]} scale={[5, 4, 1]} color="#ff9b54" />
-        <Lightformer form="ring" intensity={0.8} position={[0, 5, -4]} scale={6} color="#3ee0a0" />
+        <Lightformer form="rect" intensity={1.9} position={[0, 6, 3]} scale={[10, 3, 1]} color="#d8ecff" />
+        <Lightformer form="rect" intensity={1.25} position={[-6, 3, 2]} scale={[5, 4, 1]} color="#4d8dff" />
+        <Lightformer form="rect" intensity={1.15} position={[6, 2.5, 2]} scale={[5, 4, 1]} color="#ff9b54" />
+        <Lightformer form="ring" intensity={0.85} position={[0, 5, -4]} scale={6} color="#3ee0a0" />
       </Environment>
 
       <ambientLight intensity={0.22} />

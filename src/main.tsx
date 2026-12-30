@@ -3,8 +3,14 @@ import { createRoot } from "react-dom/client";
 import { LandingPage } from "./landing/LandingPage";
 import "./styles.css";
 
-// The 3D constellation (three.js + R3F) only loads when you leave the landing page.
-const App = lazy(() => import("./App"));
+// The 3D constellation (three.js + R3F) only loads when you leave the landing page
+// or express intent by hovering/focusing a 3D entry link.
+let appPromise: Promise<typeof import("./App")> | null = null;
+const preloadApp = () => {
+  if (!appPromise) appPromise = import("./App");
+  return appPromise;
+};
+const App = lazy(preloadApp);
 
 const isLandingHash = (hash: string) => hash === "" || hash === "#";
 
@@ -18,8 +24,21 @@ function Root() {
       setLanding(next);
       if (next) window.scrollTo(0, 0);
     };
+    const onIntent = (e: Event) => {
+      const anchor = (e.target as Element | null)?.closest?.("a[href]");
+      const href = anchor?.getAttribute("href") ?? "";
+      if (href === "#explore" || href.startsWith("#world/")) {
+        void preloadApp();
+      }
+    };
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    window.addEventListener("pointerover", onIntent, { passive: true });
+    window.addEventListener("focusin", onIntent);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("pointerover", onIntent);
+      window.removeEventListener("focusin", onIntent);
+    };
   }, []);
 
   if (landing) return <LandingPage />;

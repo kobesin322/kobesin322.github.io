@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Billboard, Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
@@ -7,6 +7,7 @@ import { CameraCraft } from "./CameraCraft";
 import { HubCore } from "./HubCore";
 import { PokerCraft } from "./PokerCraft";
 import { SatelliteCraft } from "./SatelliteCraft";
+import { TradingCraft } from "./TradingCraft";
 
 type Props = {
   star: StarNode;
@@ -22,6 +23,7 @@ function isFocused(starId: string, selection: Selection): boolean {
 
 const CAMERA_REST_Y = -0.55;
 const POKER_REST_Y = -0.5;
+const TRADING_REST_Y = -0.48;
 
 export function Star({ star, selection, onSelect }: Props) {
   const craft = useRef<Group>(null);
@@ -31,35 +33,50 @@ export function Star({ star, selection, onSelect }: Props) {
   const isHub = star.id === "hub";
   const isCamera = star.world === "photography";
   const isPoker = star.world === "poker";
-  const restY = isPoker ? POKER_REST_Y : CAMERA_REST_Y;
-  const posed = isCamera || isPoker;
+  const isTrading = star.world === "trading";
+  const posed = isCamera || isPoker || isTrading;
+
+  // Outward radial three-quarter yaw for upright concept sculptures
+  const conceptRestY = useMemo(
+    () => Math.atan2(star.position[0], star.position[2]) + 0.22,
+    [star.position],
+  );
+  const restY = isPoker
+    ? POKER_REST_Y
+    : isTrading
+      ? TRADING_REST_Y
+      : isCamera
+        ? CAMERA_REST_Y
+        : conceptRestY;
+
   const entering = selection.kind === "world" && selection.id === star.id;
   const focused = isFocused(star.id, selection);
   const active = focused || hovered;
-  const showLabel = !entering && (isHub || hovered || focused);
+  const showLabel = !entering && !focused && (isHub || hovered);
   const idleSpin = !isHub && !entering && !focused && selection.kind === "none";
   const down = useRef({ x: 0, y: 0 });
-  const hitRadius = isHub ? 0.72 : posed ? 0.92 : 0.5;
-  const labelY = isHub ? 1.0 : posed ? 0.92 : 0.58;
+  const hitRadius = isHub ? 0.72 : posed ? 0.92 : 0.62;
+  const labelY = isHub ? 1.08 : posed ? 0.92 : 0.68;
 
   useLayoutEffect(() => {
     if (isHub || !craft.current) return;
-    if (posed) {
-      craft.current.rotation.set(0, restY, 0);
-      return;
-    }
-    craft.current.lookAt(0, 0, 0);
-  }, [isHub, posed, restY, star.position]);
+    craft.current.rotation.set(0, restY, 0);
+  }, [isHub, restY]);
 
   useFrame((state, delta) => {
-    if (craft.current && posed) {
+    if (craft.current && !isHub) {
       if (idleSpin) {
-        craft.current.rotation.y = restY + Math.sin(state.clock.elapsedTime * 0.35) * 0.32;
+        if (posed) {
+          craft.current.rotation.y = restY + Math.sin(state.clock.elapsedTime * 0.35) * 0.32;
+        } else {
+          craft.current.rotation.y += delta * 0.22;
+        }
       } else {
-        craft.current.rotation.y += (restY - craft.current.rotation.y) * Math.min(1, delta * 3.2);
+        // Shortest-arc lerp back to three-quarter hero yaw when focused
+        let diff = ((restY - craft.current.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        craft.current.rotation.y += diff * Math.min(1, delta * 3.4);
       }
-    } else if (craft.current && idleSpin) {
-      craft.current.rotateZ(delta * 0.1);
     }
     if (root.current) {
       const goal = entering ? 7.5 : 1;
@@ -75,6 +92,8 @@ export function Star({ star, selection, onSelect }: Props) {
     }
   });
 
+  const lit = !entering && (active || selection.kind === "none");
+
   return (
     <group ref={root} position={star.position}>
       {isHub ? (
@@ -85,23 +104,35 @@ export function Star({ star, selection, onSelect }: Props) {
           emitLight={selection.kind === "none" || active}
         />
       ) : (
-        <group ref={craft} scale={posed ? 1.35 : 1}>
+        <group ref={craft} scale={posed ? 1.35 : 1.22}>
           {isCamera ? (
             <CameraCraft
               color={star.color}
               luminosity={star.luminosity}
               active={active}
-              lit={!entering && (active || selection.kind === "none")}
+              lit={lit}
             />
           ) : isPoker ? (
             <PokerCraft
               color={star.color}
               luminosity={star.luminosity}
               active={active}
-              lit={!entering && (active || selection.kind === "none")}
+              lit={lit}
+            />
+          ) : isTrading ? (
+            <TradingCraft
+              color={star.color}
+              luminosity={star.luminosity}
+              active={active}
+              lit={lit}
             />
           ) : (
-            <SatelliteCraft color={star.color} luminosity={star.luminosity} active={active} />
+            <SatelliteCraft
+              starId={star.id}
+              color={star.color}
+              luminosity={star.luminosity}
+              active={active}
+            />
           )}
         </group>
       )}

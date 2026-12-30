@@ -41,12 +41,19 @@ export function lookAtForSelection(selection: Selection): LookAt {
         target: [x + 0.04, y + 0.08, z + 0.12],
       };
     }
+    if (star.id === "trading") {
+      const [x, y, z] = star.position;
+      return {
+        position: [x - 0.95, y + 0.55, z + 1.55],
+        target: [x, y + 0.06, z],
+      };
+    }
     const radial =
       target.lengthSq() < 0.04 ? new Vector3(0, 0.2, 1) : target.clone().normalize();
     const position = target
       .clone()
-      .add(radial.multiplyScalar(3.2))
-      .add(new Vector3(0.35, 0.7, 0.4));
+      .add(radial.multiplyScalar(2.45))
+      .add(new Vector3(0.35, 0.62, 0.4));
     return { position: toVec3(position), target: star.position };
   }
 
